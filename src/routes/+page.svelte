@@ -14,12 +14,24 @@
 	// Watch the state machine and trigger side-effects
 	$effect(() => {
 		if (visualizer.isBooting && !audio.isInitialized) {
+			// Add a timeout to fallback if getUserMedia hangs (common in headless/blocked envs)
+			const timeout = setTimeout(() => {
+				if (!audio.isInitialized) {
+					console.warn('Audio init timed out, forcing fallback');
+					audio.initializeFallback().then(() => {
+						visualizer.send({ type: 'BOOT_COMPLETE' });
+					});
+				}
+			}, 3000);
+
 			audio
 				.initialize()
 				.then(() => {
+					clearTimeout(timeout);
 					visualizer.send({ type: 'BOOT_COMPLETE' });
 				})
 				.catch((err) => {
+					clearTimeout(timeout);
 					console.error('Audio init failed, trying fallback', err);
 					audio.initializeFallback().then(() => {
 						visualizer.send({ type: 'BOOT_COMPLETE' });

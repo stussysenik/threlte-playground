@@ -28,7 +28,8 @@ export const visualizerMachine = setup({
 	guards: {
 		isSignalPresent: ({ event }) => {
 			if (event.type !== 'AUDIO_DATA') return false;
-			return event.bands.subBass > 0.05 || event.bands.mid > 0.05 || event.bands.presence > 0.05;
+			// Lower threshold for headless environments/fallback
+			return event.bands.subBass > 0.01 || event.bands.mid > 0.01 || event.bands.presence > 0.01;
 		},
 		isOverloading: ({ event }) => {
 			if (event.type !== 'AUDIO_DATA') return false;
@@ -66,16 +67,10 @@ export const visualizerMachine = setup({
 		},
 		calibrating: {
 			on: {
-				AUDIO_DATA: [
-					{
-						guard: 'isSignalPresent',
-						target: 'visualizing',
-						actions: 'assignBands'
-					},
-					{
-						actions: 'assignBands'
-					}
-				],
+				AUDIO_DATA: {
+					target: 'visualizing',
+					actions: 'assignBands'
+				},
 				ERROR: {
 					target: 'error',
 					actions: 'assignError'

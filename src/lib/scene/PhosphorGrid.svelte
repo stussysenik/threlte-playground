@@ -97,11 +97,11 @@
 		const targetOverload = visualizer.isOverloading ? 1.0 : 0.0;
 		uniforms.uOverloadMix.value += (targetOverload - uniforms.uOverloadMix.value) * delta * 5.0;
 
-		const isVisualizing = visualizer.isVisualizing || visualizer.isOverloading;
+		const isSampling = visualizer.isVisualizing || visualizer.isOverloading || visualizer.isCalibrating;
 		let bands = visualizer.audioBands;
 
-		// Sample new audio if we're actively visualizing
-		if (isVisualizing && audio.isInitialized) {
+		// Sample new audio if we're actively visualizing or calibrating
+		if (isSampling && audio.isInitialized) {
 			bands = audio.sample();
 			visualizer.send({ type: 'AUDIO_DATA', bands });
 		}
@@ -114,7 +114,7 @@
 			let targetHeight = 0.01;
 			let targetIntensity = 0.0;
 
-			if (isVisualizing && spectrum && spectrum.length > 0) {
+			if (isSampling && spectrum && spectrum.length > 0) {
 				if (mode === 'spectrum') {
 					// Map x to frequency bin (logarithmic or linear)
 					// Simple linear mapping for now
