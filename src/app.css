@@ -1,0 +1,190 @@
+@import 'tailwindcss';
+
+/* ===================================================
+   CRT Audio Visualizer — Design System Tokens
+   Vintage analog oscilloscope aesthetic
+   =================================================== */
+
+@theme {
+	/* Phosphor greens — P31 CRT palette */
+	--color-phosphor-green: oklch(75% 0.2 145);
+	--color-phosphor-dim: oklch(25% 0.08 145);
+	--color-phosphor-bright: oklch(85% 0.25 145);
+
+	/* Chassis / dark room */
+	--color-chassis-dark: oklch(12% 0.01 250);
+	--color-chassis-mid: oklch(22% 0.02 250);
+	--color-chassis-light: oklch(32% 0.02 250);
+
+	/* Indicator LEDs */
+	--color-indicator-red: oklch(55% 0.22 25);
+	--color-indicator-amber: oklch(70% 0.18 75);
+	--color-indicator-green: oklch(65% 0.15 145);
+
+	/* Glass / screen */
+	--color-glass-tint: oklch(15% 0.03 200);
+	--color-screen-bg: oklch(5% 0.01 200);
+
+	/* Readout text */
+	--color-readout-green: oklch(65% 0.15 145);
+	--color-readout-dim: oklch(35% 0.08 145);
+
+	/* Typography */
+	--font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+	--font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ===================================================
+   Base reset + body
+   =================================================== */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+html,
+body {
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: var(--color-screen-bg);
+	color: var(--color-readout-green);
+	font-family: var(--font-mono);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+/* Canvas container */
+.canvas-container {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/* DOM overlay sits on top of the WebGL canvas */
+.dom-overlay {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	z-index: 10;
+}
+
+.dom-overlay > * {
+	pointer-events: auto;
+}
+
+/* ===================================================
+   7-Segment LED Display
+   =================================================== */
+
+.led-segment {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.15em;
+	text-shadow: 0 0 8px currentColor, 0 0 20px currentColor;
+}
+
+/* ===================================================
+   Vintage toggle switch
+   =================================================== */
+
+.switch-track {
+	width: 48px;
+	height: 24px;
+	border-radius: 12px;
+	background: var(--color-chassis-mid);
+	border: 1px solid var(--color-chassis-light);
+	cursor: pointer;
+	transition: background 0.2s ease;
+	position: relative;
+}
+
+.switch-track[data-on='true'] {
+	background: var(--color-phosphor-dim);
+}
+
+.switch-thumb {
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--color-chassis-light);
+	position: absolute;
+	top: 1px;
+	left: 2px;
+	transition: transform 0.2s ease;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.switch-track[data-on='true'] .switch-thumb {
+	transform: translateX(24px);
+	background: var(--color-phosphor-green);
+	box-shadow: 0 0 8px var(--color-phosphor-green);
+}
+
+/* ===================================================
+   Knob
+   =================================================== */
+
+.knob {
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background: conic-gradient(
+		from 0deg,
+		var(--color-chassis-mid) 0deg,
+		var(--color-chassis-light) 15deg,
+		var(--color-chassis-mid) 30deg
+	);
+	border: 2px solid var(--color-chassis-light);
+	cursor: grab;
+	position: relative;
+}
+
+.knob::after {
+	content: '';
+	position: absolute;
+	top: 6px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 3px;
+	height: 12px;
+	background: var(--color-phosphor-green);
+	border-radius: 2px;
+	box-shadow: 0 0 4px var(--color-phosphor-green);
+}
+
+/* ===================================================
+   Performance HUD
+   =================================================== */
+
+.perf-hud {
+	position: fixed;
+	top: 12px;
+	right: 12px;
+	padding: 8px 12px;
+	background: rgba(0, 0, 0, 0.85);
+	border: 1px solid var(--color-phosphor-dim);
+	border-radius: 4px;
+	font-family: var(--font-mono);
+	font-size: 11px;
+	line-height: 1.6;
+	color: var(--color-readout-green);
+	z-index: 100;
+	backdrop-filter: blur(4px);
+}
+
+.perf-hud dt {
+	color: var(--color-readout-dim);
+	display: inline;
+}
+
+.perf-hud dd {
+	display: inline;
+	margin-left: 4px;
+	font-variant-numeric: tabular-nums;
+}
