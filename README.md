@@ -1,42 +1,30 @@
-# sv
+# threlte-playground
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+CRT shaders and a frequency splitter turn sound into a phosphor-lit scene.
 
-## Creating a project
+**Reviewed 2026-11-27** · 2026-05-26 → 2026-05-26 · 2 commits
 
-If you're seeing this, you've probably already done this step. Congrats!
+- **What it is** — SvelteKit and Threlte sandbox with GLSL post-processing and live audio input.
+- **Focus** — Study CRT artifacts — bloom, phosphor decay, Bayer dither — against a reactive 3D scene.
+- **Learning outcome** — Tune visual parameters from the control panel while the spectrum drives the geometry.
+- **Innovation** — An XState machine owns the visualizer state, keeping spring physics and audio analysis outside the Svelte components.
+- **Build** — one-day build, 2 commits
 
-```sh
-# create a new project
-npx sv create my-app
-```
+## Screenshots / evidence
 
-To recreate this project with the same configuration:
+![Final visualization](final-visualization.png)
+Captured Threlte scene with CRT post-processing active.
 
-```sh
-# recreate this project
-npx sv@0.15.3 create --template minimal --types ts --install npm ./
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Run
 
 ```sh
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
 npm run build
+npm run check
 ```
 
-You can preview the production build with `npm run preview`.
+## Details
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- `src/lib/shaders/` holds `crt-postprocess.frag`, `phosphor-decay.frag/.vert` and `dither-bayer.frag`.
+- `src/lib/audio/frequency-splitter.ts` feeds `use-visualizer.svelte.ts` through an XState machine.
